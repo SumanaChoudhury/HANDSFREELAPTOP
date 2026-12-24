@@ -43,6 +43,7 @@ Control your Windows laptop hands-free using **webcam hand gestures** and **voic
 pip install pyinstaller
 python -m PyInstaller --noconfirm --clean --onedir --console --name HandsFreeLaptop `
   --add-data "models/hand_landmarker.task;models" `
+  --collect-all mediapipe --hidden-import mediapipe.tasks.c `
   --collect-submodules urllib3 --collect-data certifi `
   --hidden-import urllib3.util.url --hidden-import urllib3.fields `
   --exclude-module torch --exclude-module torchvision --exclude-module pyarrow `
