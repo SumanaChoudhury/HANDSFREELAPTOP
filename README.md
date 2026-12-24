@@ -41,9 +41,18 @@ Control your Windows laptop hands-free using **webcam hand gestures** and **voic
 ## Build the `.exe` Yourself (PyInstaller)
 ```powershell
 pip install pyinstaller
-python -m PyInstaller --onedir --console --name HandsFreeLaptop --add-data "models/hand_landmarker.task;models" main.py
+python -m PyInstaller --noconfirm --clean --onedir --console --name HandsFreeLaptop `
+  --add-data "models/hand_landmarker.task;models" `
+  --collect-submodules urllib3 --collect-data certifi `
+  --hidden-import urllib3.util.url --hidden-import urllib3.fields `
+  --exclude-module torch --exclude-module torchvision --exclude-module pyarrow `
+  --exclude-module scipy --exclude-module pandas --exclude-module lxml `
+  --exclude-module zmq --exclude-module IPython --exclude-module jupyter `
+  --exclude-module notebook --exclude-module ipykernel --exclude-module traitlets `
+  --exclude-module sympy --exclude-module pytest --exclude-module tkinter `
+  main.py
 ```
-The compiled application will be created at `dist\HandsFreeLaptop\HandsFreeLaptop.exe`. Zip the entire `dist\HandsFreeLaptop` folder to share or upload as a GitHub Release.
+The compiled application will be created at `dist\HandsFreeLaptop\HandsFreeLaptop.exe`. Copy `calibration.json` and `.env.example` next to the `.exe`, then zip the entire `dist\HandsFreeLaptop` folder to share or upload as a GitHub Release.
 
 ## Security Note
 Never commit your `.env` file or share your `GEMINI_API_KEY`. The `.gitignore` file already excludes `.env`, `build/`, and `dist/`.
