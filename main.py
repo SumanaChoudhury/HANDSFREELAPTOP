@@ -205,6 +205,10 @@ def draw_hud(
 
 
 def main() -> None:
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+    except Exception:
+        pass
     parser = argparse.ArgumentParser(description="HandsFree Laptop Controller")
     parser.add_argument("--teach", action="store_true", help="Start directly in guided Teaching Session")
     parser.add_argument("--calibrate", action="store_true", help="Start directly in 2-corner Camera Calibration")
@@ -313,8 +317,10 @@ def main() -> None:
         min_hand_presence_confidence=0.45,
         min_tracking_confidence=0.45,
     )
+    print("Loading hand-tracking model...", flush=True)
     landmarker = mp_vision.HandLandmarker.create_from_options(options)
 
+    print("Opening webcam...", flush=True)
     cam.start()
     cv2.namedWindow("HandsFree Laptop Controller", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("HandsFree Laptop Controller", 480, 360)
@@ -336,7 +342,7 @@ def main() -> None:
     flash_text = ""
     flash_until = 0.0
 
-    print("HandsFree Laptop Controller started. Press 'Q' or 'ESC' in the camera window to quit.")
+    print("HandsFree Laptop Controller started. Press 'Q' or 'ESC' in the camera window to quit.", flush=True)
     try:
         while True:
             t0 = time.monotonic()
@@ -539,4 +545,17 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        if getattr(sys, "frozen", False):
+            try:
+                input("\n[ERROR] Press Enter to close this window...")
+            except EOFError:
+                pass
+        sys.exit(1)
